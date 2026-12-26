@@ -1,0 +1,15 @@
+{
+  "mobiles": [
+    {
+      "name": "Samsung Galaxy S24",
+      "price": "PKR 245,000",
+      "image": "images/samsung-s24.jpg",
+      "display": "6.2\" AMOLED 120Hz",
+      "ram": "8 GB",
+      "storage": "256 GB",
+      "camera": "50 MP Triple",
+      "battery": "4000 mAh",
+      "whatsapp": "923000000000"
+    }
+  ]
+}
