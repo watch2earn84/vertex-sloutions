@@ -1,19 +1,7 @@
 {
   "mobiles": [
     {
-      "name": "Samsung Galaxy S24",
-      "price": "PKR 245,000",
-      "image": "images/samsung-s24.jpg",
-      "display": "6.2\" AMOLED 120Hz",
-      "ram": "8 GB",
-      "storage": "256 GB",
-      "camera": "50 MP Triple",
-      "battery": "4000 mAh",
-      "whatsapp": "923214354217"
-    }
-  ]
-}
-{
+      {
       "name": "Google Pixel 8",
       "price": "PKR 75,000",
       "image": "images/pixel-8.jpg",
@@ -24,3 +12,6 @@
       "battery": "4575 mAh — Official PTA Approved",
       "whatsapp": "923214354217"
     }
+    }
+  ]
+}
