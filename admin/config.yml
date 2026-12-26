@@ -1,0 +1,30 @@
+backend:
+  name: github
+  repo: watch2earn84/vertex-sloutions
+  branch: main
+
+media_folder: "images"
+public_folder: "images"
+
+collections:
+  - name: "catalog"
+    label: "Mobile Catalog"
+    files:
+      - name: "mobiles"
+        label: "All Mobiles"
+        file: "mobiles.json"
+        fields:
+          - name: "mobiles"
+            label: "Mobiles List"
+            widget: "list"
+            summary: "{{fields.name}} — {{fields.price}}"
+            fields:
+              - { label: "Phone Name", name: "name", widget: "string" }
+              - { label: "Price", name: "price", widget: "string", hint: "e.g., PKR 245,000" }
+              - { label: "Photo", name: "image", widget: "image" }
+              - { label: "Display", name: "display", widget: "string" }
+              - { label: "RAM", name: "ram", widget: "string" }
+              - { label: "Storage", name: "storage", widget: "string" }
+              - { label: "Camera", name: "camera", widget: "string" }
+              - { label: "Battery", name: "battery", widget: "string" }
+              - { label: "WhatsApp Number", name: "whatsapp", widget: "string", hint: "Country code, no + (e.g., 923001234567)" }
