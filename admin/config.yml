@@ -27,4 +27,9 @@ collections:
               - { label: "Storage", name: "storage", widget: "string" }
               - { label: "Camera", name: "camera", widget: "string" }
               - { label: "Battery", name: "battery", widget: "string" }
-              - { label: "WhatsApp Number", name: "whatsapp", widget: "string", hint: "Country code, no + (e.g., 923001234567)" }
+              - { label: "+923214354217", name: "whatsapp", widget: "string", hint: "Country code, no + (e.g., 923001234567)" }
+              backend:
+  name: github
+  repo: watch2earn84/vertex-sloutions
+  branch: main
+  base_url: https://api.netlify.com
