@@ -5,173 +5,443 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vertex Solutions — Mobile Catalog</title>
   <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0284c7;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f8fafc;
-      color: #0f172a;
+      background: var(--bg);
+      color: var(--ink);
       line-height: 1.5;
     }
     header {
-      background: #0f172a;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #fff;
-      padding: 1.75rem 1rem;
-      text-align: center;
+      padding: 1.5rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-    header h1 { font-size: 1.75rem; font-weight: 700; }
-    header p { color: #cbd5e1; font-size: 0.95rem; margin-top: 0.25rem; }
-    .container {
-      max-width: 1100px;
-      margin: 2rem auto;
-      padding: 0 1rem 3rem;
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
+    header h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    header p { color: #cbd5e1; font-size: 0.9rem; }
+    .admin-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+    }
+    .admin-link:hover { background: rgba(255,255,255,0.08); }
+
+    .container { max-width: 1160px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: 2fr 1.4fr 1fr 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+      margin-bottom: 1rem;
+    }
+    .toolbar input, .toolbar select {
+      width: 100%;
+      padding: 0.62rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    .reset-btn {
+      padding: 0.62rem 0.9rem;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .reset-btn:hover { background: #eef2f6; }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
     }
     .card {
-      background: #fff;
-      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
       display: flex;
       flex-direction: column;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
     }
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-    }
-    .card img {
-      width: 100%;
-      height: 220px;
-      object-fit: contain;
-      background: #f1f5f9;
+    .media {
+      position: relative;
+      background: #f8fafc;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       padding: 1rem;
+      border-bottom: 1px solid var(--line);
     }
-    .card-body {
-      padding: 1.25rem;
-      flex: 1;
+    .media img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .badge-row {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      right: 0.65rem;
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.4rem;
+      pointer-events: none;
     }
-    .card-title { font-size: 1.2rem; font-weight: 700; color: #0f172a; }
-    .price {
-      color: #0284c7;
-      font-size: 1.15rem;
+    .badge {
+      font-size: 0.72rem;
       font-weight: 700;
-      margin: 0.35rem 0 0.75rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.85);
+      color: #fff;
     }
-    .specs {
+    .badge.pta { background: #dcfce7; color: #166534; }
+
+    .body { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.65rem; flex: 1; }
+    .title { font-size: 1.12rem; font-weight: 700; }
+    .price { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+    .quick-specs { font-size: 0.86rem; color: var(--muted); }
+
+    details.specs-dd {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 0.55rem 0.75rem;
+    }
+    details.specs-dd summary {
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
       list-style: none;
-      font-size: 0.9rem;
-      color: #334155;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 0.75rem;
-      margin-bottom: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .specs li { padding: 0.22rem 0; }
-    .specs strong { color: #0f172a; }
+    details.specs-dd summary::-webkit-details-marker { display: none; }
+    details.specs-dd summary::after { content: "▾"; color: var(--muted); }
+    details.specs-dd[open] summary::after { content: "▴"; }
+    .spec-list {
+      list-style: none;
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.85rem;
+      display: grid;
+      gap: 0.3rem;
+    }
+    .spec-list strong { color: var(--ink); }
+
     .btn {
       margin-top: auto;
-      display: inline-block;
+      display: block;
       text-align: center;
-      background: #16a34a;
+      background: var(--wa);
       color: #fff;
       text-decoration: none;
-      padding: 0.65rem 1rem;
-      border-radius: 8px;
-      font-weight: 600;
+      padding: 0.68rem 1rem;
+      border-radius: 10px;
+      font-weight: 700;
       font-size: 0.9rem;
-      transition: background 0.15s ease;
     }
-    .btn:hover { background: #15803d; }
-    .status {
-      text-align: center;
-      color: #64748b;
-      padding: 3rem 1rem;
+    .btn:hover { background: var(--wa-hover); }
+
+    .empty {
       grid-column: 1 / -1;
-      font-size: 1rem;
-    }
-    footer {
       text-align: center;
-      font-size: 0.85rem;
-      color: #64748b;
-      padding: 1.5rem 1rem 2.5rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 820px) {
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .toolbar input { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
+      .toolbar { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Vertex Solutions</h1>
-    <p>Quality Smartphones &amp; Specs</p>
+    <div class="header-inner">
+      <div>
+        <h1>Vertex Solutions</h1>
+        <p>Verified Smartphones · Filter by Model, Grade &amp; PTA Status</p>
+      </div>
+      <a class="admin-link" href="admin/">Staff Admin</a>
+    </div>
   </header>
 
   <main class="container">
-    <div id="catalog" class="grid">
-      <div class="status">Loading mobile catalog...</div>
+    <section class="toolbar" aria-label="Filter phones">
+      <input id="searchInput" type="search" placeholder="Search model, RAM, storage (e.g. Pixel 8, 128GB)...">
+      <select id="modelFilter" aria-label="Filter by phone model">
+        <option value="">All Models</option>
+      </select>
+      <select id="gradeFilter" aria-label="Filter by grade">
+        <option value="">All Grades</option>
+      </select>
+      <select id="sortSelect" aria-label="Sort phones">
+        <option value="default">Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="name-asc">Name: A–Z</option>
+      </select>
+      <button id="resetBtn" class="reset-btn" type="button">Reset</button>
+    </section>
+
+    <div class="meta-bar">
+      <div class="chips" role="group" aria-label="PTA filter">
+        <button class="chip active" data-pta="all" type="button">All Stock</button>
+        <button class="chip" data-pta="pta" type="button">PTA Approved</button>
+        <button class="chip" data-pta="non-pta" type="button">Non-PTA</button>
+      </div>
+      <div id="resultCount">Loading catalog...</div>
     </div>
+
+    <div id="catalog" class="grid"></div>
   </main>
 
-  <footer>
-    &copy; <span id="year"></span> Vertex Solutions
-  </footer>
-
   <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
+    const FALLBACK_IMG = "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+        <rect width="240" height="160" fill="#e2e8f0"/>
+        <text x="120" y="85" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="14">No Photo Yet</text>
+      </svg>`
+    );
 
-    async function loadCatalog() {
+    let allMobiles = [];
+    let ptaMode = "all";
+
+    const esc = (s = "") => String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    const parsePrice = (p = "") => {
+      const n = Number(String(p).replace(/[^\d.]/g, ""));
+      return Number.isFinite(n) && n > 0 ? n : Number.MAX_SAFE_INTEGER;
+    };
+
+    const detectPta = (phone) => {
+      const text = `${phone.pta || ""} ${phone.battery || ""} ${phone.notes || ""}`.toLowerCase();
+      if (text.includes("non-pta") || text.includes("non pta")) return "non-pta";
+      if (text.includes("pta")) return "pta";
+      return "unknown";
+    };
+
+    const detectGrade = (phone) => {
+      if (phone.grade) return phone.grade.trim();
+      const match = String(phone.display || "").match(/\(([A-Za-z0-9+\s-]+Grade)\)/i);
+      return match ? match[1].trim() : "";
+    };
+
+    function populateFilters(mobiles) {
+      const modelSelect = document.getElementById("modelFilter");
+      const gradeSelect = document.getElementById("gradeFilter");
+
+      const models = [...new Set(mobiles.map(m => (m.name || "").trim()).filter(Boolean))].sort();
+      const grades = [...new Set(mobiles.map(detectGrade).filter(Boolean))].sort();
+
+      modelSelect.innerHTML = '<option value="">All Models</option>' +
+        models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+
+      gradeSelect.innerHTML = '<option value="">All Grades</option>' +
+        grades.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const model = document.getElementById("modelFilter").value;
+      const grade = document.getElementById("gradeFilter").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      let list = allMobiles.filter(phone => {
+        const ptaStatus = detectPta(phone);
+        if (ptaMode === "pta" && ptaStatus !== "pta") return false;
+        if (ptaMode === "non-pta" && ptaStatus !== "non-pta") return false;
+        if (model && (phone.name || "").trim() !== model) return false;
+        if (grade && detectGrade(phone) !== grade) return false;
+
+        if (q) {
+          const hay = [
+            phone.name, phone.brand, phone.price, phone.display,
+            phone.ram, phone.storage, phone.camera, phone.battery, phone.notes
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sort === "price-asc") list.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
+      if (sort === "price-desc") list.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
+      if (sort === "name-asc") list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+
+      document.getElementById("resultCount").textContent =
+        `${list.length} ${list.length === 1 ? "phone" : "phones"} shown`;
+
       const catalog = document.getElementById("catalog");
+      if (!list.length) {
+        catalog.innerHTML = '<div class="empty">No matching phones. Try resetting filters.</div>';
+        return;
+      }
+
+      catalog.innerHTML = list.map(phone => {
+        const gradeText = detectGrade(phone);
+        const ptaStatus = detectPta(phone);
+        const ptaBadge = ptaStatus === "pta"
+          ? '<span class="badge pta">PTA Approved</span>'
+          : (phone.pta ? `<span class="badge">${esc(phone.pta)}</span>` : "");
+
+        const cleanWa = String(phone.whatsapp || "").replace(/\D/g, "");
+        const msg = encodeURIComponent(`Hi Vertex Solutions, I'm interested in ${phone.name || "this phone"} (${phone.price || ""})`);
+        const waBtn = cleanWa
+          ? `<a class="btn" href="https://wa.me/${cleanWa}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>`
+          : "";
+
+        const rows = [
+          ["Display", phone.display],
+          ["RAM", phone.ram],
+          ["Storage", phone.storage],
+          ["Camera", phone.camera],
+          ["Battery", phone.battery],
+          ["Warranty", phone.warranty],
+          ["Notes", phone.notes]
+        ].filter(([, v]) => v);
+
+        const summaryLine = [phone.ram, phone.storage, phone.camera].filter(Boolean).join(" · ");
+
+        return `
+          <article class="card">
+            <div class="media">
+              <div class="badge-row">
+                ${gradeText ? `<span class="badge">${esc(gradeText)}</span>` : "<span></span>"}
+                ${ptaBadge}
+              </div>
+              <img src="${esc(phone.image || "")}" alt="${esc(phone.name || "Mobile")}" loading="lazy"
+                   onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">
+            </div>
+            <div class="body">
+              <div class="title">${esc(phone.name || "Unnamed Phone")}</div>
+              <div class="price">${esc(phone.price || "")}</div>
+              ${summaryLine ? `<div class="quick-specs">${esc(summaryLine)}</div>` : ""}
+              <details class="specs-dd">
+                <summary>View full specs &amp; details</summary>
+                <ul class="spec-list">
+                  ${rows.map(([k, v]) => `<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join("")}
+                </ul>
+              </details>
+              ${waBtn}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ptaMode = btn.dataset.pta;
+        render();
+      });
+    });
+
+    ["searchInput", "modelFilter", "gradeFilter", "sortSelect"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("modelFilter").value = "";
+      document.getElementById("gradeFilter").value = "";
+      document.getElementById("sortSelect").value = "default";
+      ptaMode = "all";
+      document.querySelectorAll(".chip").forEach((b, i) => b.classList.toggle("active", i === 0));
+      render();
+    });
+
+    async function init() {
       try {
         const res = await fetch("mobiles.json?v=" + Date.now());
-        if (!res.ok) throw new Error("Failed to load mobiles.json");
-
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        const mobiles = Array.isArray(data.mobiles) ? data.mobiles : [];
-
-        if (mobiles.length === 0) {
-          catalog.innerHTML = '<div class="status">No phones listed yet. Check back soon.</div>';
-          return;
-        }
-
-        catalog.innerHTML = mobiles.map(phone => {
-          const cleanNumber = String(phone.whatsapp || "").replace(/\D/g, "");
-          const msg = encodeURIComponent(`Hi, I am interested in ${phone.name} (${phone.price})`);
-          const waLink = cleanNumber
-            ? `<a class="btn" href="https://wa.me/${cleanNumber}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>`
-            : "";
-
-          const specs = [
-            ["Display", phone.display],
-            ["RAM", phone.ram],
-            ["Storage", phone.storage],
-            ["Camera", phone.camera],
-            ["Battery", phone.battery]
-          ]
-            .filter(([, value]) => value)
-            .map(([label, value]) => `<li><strong>${label}:</strong> ${value}</li>`)
-            .join("");
-
-          return `
-            <div class="card">
-              <img src="${phone.image || ""}" alt="${phone.name || "Mobile phone"}" loading="lazy">
-              <div class="card-body">
-                <div class="card-title">${phone.name || "Unnamed Phone"}</div>
-                <div class="price">${phone.price || ""}</div>
-                <ul class="specs">${specs}</ul>
-                ${waLink}
-              </div>
-            </div>
-          `;
-        }).join("");
+        allMobiles = Array.isArray(data.mobiles) ? data.mobiles : [];
+        populateFilters(allMobiles);
+        render();
       } catch (err) {
-        catalog.innerHTML = '<div class="status">Could not load the catalog right now. Please refresh in a moment.</div>';
+        document.getElementById("resultCount").textContent = "Unable to load";
+        document.getElementById("catalog").innerHTML =
+          '<div class="empty">Could not load <code>mobiles.json</code>. Refresh in a moment.</div>';
         console.error(err);
       }
     }
 
-    loadCatalog();
+    init();
   </script>
 </body>
 </html>
