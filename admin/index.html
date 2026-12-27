@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Vertex Solutions — Inventory Form</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -45,7 +46,6 @@
       cursor: pointer;
     }
     .primary { background: #16a34a; color: #fff; }
-    .secondary { background: #0284c7; color: #fff; }
     .ghost { background: #e2e8f0; color: #0f172a; }
     .danger { background: #dc2626; color: #fff; }
     .status {
@@ -122,7 +122,7 @@
         <label>RAM <input id="ram" placeholder="8 GB"></label>
         <label>Storage <input id="storage" placeholder="128 GB"></label>
         <label>Camera <input id="camera" placeholder="50 MP Dual"></label>
-        <label>Battery health<input id="battery health" placeholder="4575 mAh"></label>
+        <label>Battery <input id="battery" placeholder="4575 mAh"></label>
         <label>Warranty <input id="warranty" placeholder="7-day checking warranty"></label>
       </div>
       <label>Notes <textarea id="notes" placeholder="Clean frame, cable included..."></textarea></label>
@@ -143,6 +143,7 @@
     const REPO = "vertex-sloutions";
     const BRANCH = "main";
     const DATA_PATH = "mobiles.json";
+    const IN_SUBFOLDER = window.location.pathname.includes("/admin/");
 
     let catalogData = { mobiles: [] };
     let dataSha = null;
@@ -155,6 +156,12 @@
     const deleteBtn = document.getElementById("deleteBtn");
     const previewEl = document.getElementById("preview");
 
+    const getVal = (id) => document.getElementById(id)?.value?.trim() || "";
+    const setVal = (id, v = "") => {
+      const el = document.getElementById(id);
+      if (el) el.value = v;
+    };
+
     tokenInput.value = localStorage.getItem("vs_gh_token") || "";
     tokenInput.addEventListener("change", () => localStorage.setItem("vs_gh_token", tokenInput.value.trim()));
 
@@ -166,7 +173,7 @@
     const slug = (s) => String(s || "phone").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "phone";
 
     async function ghRequest(path, options = {}) {
-      const token = tokenInput.value.trim();
+      const token = getVal("token");
       if (!token) throw new Error("Paste the GitHub token first.");
       const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
         ...options,
@@ -210,13 +217,17 @@
     }
 
     function renderPreview(urls) {
-      previewEl.innerHTML = urls.map(u => `<img src="${u}" alt="Preview">`).join("");
+      previewEl.innerHTML = urls.map(u => {
+        const isAbs = /^https?:\/\/|^data:|^blob:/i.test(u);
+        const src = isAbs ? u : (IN_SUBFOLDER ? `../${u}` : u);
+        return `<img src="${src}" alt="Preview">`;
+      }).join("");
     }
 
     function fillForm(phone) {
       const p = phone || {};
       ["name","price","brand","grade","pta","whatsapp","display","ram","storage","camera","battery","warranty","notes"]
-        .forEach(id => { document.getElementById(id).value = p[id] || ""; });
+        .forEach(id => setVal(id, p[id] || (id === "whatsapp" ? "923214354217" : "")));
       existingPhotos = Array.isArray(p.images) && p.images.length
         ? p.images.map(x => typeof x === "string" ? x : x.photo).filter(Boolean)
         : (p.image ? [p.image] : []);
@@ -229,12 +240,13 @@
       fillForm(currentIndex >= 0 ? catalogData.mobiles[currentIndex] : null);
     });
 
-    document.getElementById("loadBtn").addEventListener("click", () => loadCatalog().catch(e => setStatus(e.message)));
+    document.getElementById("loadBtn").addEventListener("click", () => loadCatalog().catch(e => setStatus("Error: " + e.message)));
 
     document.getElementById("clearBtn").addEventListener("click", () => {
       currentIndex = -1;
       existingSelect.value = "-1";
-      document.getElementById("photoFiles").value = "";
+      const fileInput = document.getElementById("photoFiles");
+      if (fileInput) fileInput.value = "";
       fillForm(null);
     });
 
@@ -288,8 +300,9 @@
       try {
         if (!dataSha) await loadCatalog();
 
-        const name = document.getElementById("name").value.trim();
-        const files = [...document.getElementById("photoFiles").files];
+        const name = getVal("name");
+        const fileInput = document.getElementById("photoFiles");
+        const files = fileInput ? [...fileInput.files] : [];
         const uploadedPaths = [...existingPhotos];
 
         for (let i = 0; i < files.length; i++) {
@@ -309,20 +322,20 @@
 
         const phoneObj = {
           name,
-          price: document.getElementById("price").value.trim(),
-          brand: document.getElementById("brand").value.trim(),
-          grade: document.getElementById("grade").value,
-          pta: document.getElementById("pta").value,
+          price: getVal("price"),
+          brand: getVal("brand"),
+          grade: getVal("grade"),
+          pta: getVal("pta"),
           image: uploadedPaths[0] || "",
           images: uploadedPaths,
-          display: document.getElementById("display").value.trim(),
-          ram: document.getElementById("ram").value.trim(),
-          storage: document.getElementById("storage").value.trim(),
-          camera: document.getElementById("camera").value.trim(),
-          battery: document.getElementById("battery").value.trim(),
-          warranty: document.getElementById("warranty").value.trim(),
-          notes: document.getElementById("notes").value.trim(),
-          whatsapp: document.getElementById("whatsapp").value.trim()
+          display: getVal("display"),
+          ram: getVal("ram"),
+          storage: getVal("storage"),
+          camera: getVal("camera"),
+          battery: getVal("battery"),
+          warranty: getVal("warranty"),
+          notes: getVal("notes"),
+          whatsapp: getVal("whatsapp")
         };
 
         if (currentIndex >= 0) {
@@ -335,7 +348,7 @@
         setStatus("Publishing mobiles.json...");
         await saveCatalog(`Update ${name} via admin form`);
         await loadCatalog();
-        document.getElementById("photoFiles").value = "";
+        if (fileInput) fileInput.value = "";
         fillForm(catalogData.mobiles[currentIndex]);
         setStatus("Published! Your catalog will refresh in ~1-2 minutes.");
       } catch (err) {
