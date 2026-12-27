@@ -1,6 +1,23 @@
 {
   "mobiles": [
     {
+      "name": "iphone 15",
+      "price": "400000",
+      "brand": "Apple",
+      "grade": "A+ Grade",
+      "pta": "Official PTA Approved",
+      "image": "",
+      "images": [],
+      "display": "Water pack",
+      "ram": "8 GB",
+      "storage": "500 GB",
+      "camera": "50MP DUAL",
+      "battery": "5000",
+      "warranty": "7-Day",
+      "notes": "Adapter included",
+      "whatsapp": "923214354217"
+    },
+    {
       "name": "Google Pixel 8",
       "brand": "Google",
       "price": "PKR 75,000",
