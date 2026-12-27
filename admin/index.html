@@ -55,6 +55,7 @@
       color: #1e3a8a;
       font-size: 0.9rem;
       display: none;
+      white-space: pre-wrap;
     }
     .status.show { display: block; }
     .thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -170,7 +171,22 @@
       statusEl.classList.add("show");
     };
 
-    const slug = (s) => String(s || "phone").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "phone";
+    // Maximum-compatible filename slug: lowercase ASCII, no accents, no symbols, capped length
+    const slug = (s) => String(s || "phone")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40)
+      || "phone";
+
+    function buildImagePath(phoneName, brand, index) {
+      const base = slug(`${brand ? brand + "-" : ""}${phoneName}`);
+      const stamp = Date.now().toString(36);
+      const rand = Math.random().toString(36).slice(2, 6);
+      return `images/${base}-${stamp}-${rand}-${index + 1}.webp`;
+    }
 
     async function ghRequest(path, options = {}) {
       const token = getVal("token");
@@ -185,7 +201,9 @@
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || `GitHub HTTP ${res.status}`);
+        const error = new Error(err.message || `GitHub HTTP ${res.status}`);
+        error.status = res.status;
+        throw error;
       }
       return res.json();
     }
@@ -203,9 +221,9 @@
       return btoa(bin);
     }
 
-    async function loadCatalog() {
-      setStatus("Loading mobiles.json...");
-      const file = await ghRequest(`${DATA_PATH}?ref=${BRANCH}`);
+    async function refreshCatalogState(silent = false) {
+      if (!silent) setStatus("Loading mobiles.json...");
+      const file = await ghRequest(`${DATA_PATH}?ref=${BRANCH}&t=${Date.now()}`);
       dataSha = file.sha;
       catalogData = JSON.parse(decodeBase64Utf8(file.content));
       if (!Array.isArray(catalogData.mobiles)) catalogData.mobiles = [];
@@ -213,7 +231,7 @@
       existingSelect.innerHTML = '<option value="-1">+ Add New Phone</option>' +
         catalogData.mobiles.map((m, i) => `<option value="${i}">${m.name || "Untitled"} — ${m.price || ""}</option>`).join("");
       existingSelect.value = String(currentIndex);
-      setStatus(`Loaded ${catalogData.mobiles.length} phone(s).`);
+      if (!silent) setStatus(`Loaded ${catalogData.mobiles.length} phone(s).`);
     }
 
     function renderPreview(urls) {
@@ -240,7 +258,9 @@
       fillForm(currentIndex >= 0 ? catalogData.mobiles[currentIndex] : null);
     });
 
-    document.getElementById("loadBtn").addEventListener("click", () => loadCatalog().catch(e => setStatus("Error: " + e.message)));
+    document.getElementById("loadBtn").addEventListener("click", () =>
+      refreshCatalogState(false).catch(e => setStatus("Error loading catalog: " + e.message))
+    );
 
     document.getElementById("clearBtn").addEventListener("click", () => {
       currentIndex = -1;
@@ -268,14 +288,28 @@
     }
 
     async function saveCatalog(message) {
+      const payload = JSON.stringify(catalogData, null, 2) + "\n";
       const body = {
         message,
-        content: encodeBase64Utf8(JSON.stringify(catalogData, null, 2) + "\n"),
+        content: encodeBase64Utf8(payload),
         branch: BRANCH,
         ...(dataSha ? { sha: dataSha } : {})
       };
-      const res = await ghRequest(DATA_PATH, { method: "PUT", body: JSON.stringify(body) });
-      dataSha = res.content.sha;
+      try {
+        const res = await ghRequest(DATA_PATH, { method: "PUT", body: JSON.stringify(body) });
+        dataSha = res.content.sha;
+      } catch (err) {
+        if (err.status === 409) {
+          // Refresh SHA and retry once on concurrent commit conflict
+          const latest = await ghRequest(`${DATA_PATH}?ref=${BRANCH}&t=${Date.now()}`);
+          dataSha = latest.sha;
+          const retryBody = { ...body, sha: dataSha };
+          const res = await ghRequest(DATA_PATH, { method: "PUT", body: JSON.stringify(retryBody) });
+          dataSha = res.content.sha;
+          return;
+        }
+        throw err;
+      }
     }
 
     deleteBtn.addEventListener("click", async () => {
@@ -284,46 +318,56 @@
       if (!confirm(`Delete ${removed.name || "this phone"}?`)) return;
       try {
         setStatus("Deleting phone...");
+        await refreshCatalogState(true);
         catalogData.mobiles.splice(currentIndex, 1);
-        await saveCatalog(`Delete ${removed.name || "phone"} via admin form`);
+        await saveCatalog(`Delete ${slug(removed.name)} via admin form`);
         currentIndex = -1;
-        await loadCatalog();
+        await refreshCatalogState(true);
         fillForm(null);
         setStatus("Deleted and published. GitHub Pages updates in ~1-2 min.");
       } catch (err) {
-        setStatus("Error: " + err.message);
+        setStatus("Error deleting phone: " + err.message);
       }
     });
 
     document.getElementById("phoneForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      try {
-        if (!dataSha) await loadCatalog();
+      const name = getVal("name");
+      const brand = getVal("brand");
+      const fileInput = document.getElementById("photoFiles");
+      const files = fileInput ? [...fileInput.files] : [];
+      const uploadedPaths = [...existingPhotos];
 
-        const name = getVal("name");
-        const fileInput = document.getElementById("photoFiles");
-        const files = fileInput ? [...fileInput.files] : [];
-        const uploadedPaths = [...existingPhotos];
+      try {
+        if (!dataSha) await refreshCatalogState(true);
 
         for (let i = 0; i < files.length; i++) {
           setStatus(`Uploading photo ${i + 1} of ${files.length}...`);
           const b64 = await fileToCompressedBase64(files[i]);
-          const path = `images/${slug(name)}-${Date.now()}-${i + 1}.webp`;
+          const path = buildImagePath(name, brand, i);
           await ghRequest(path, {
             method: "PUT",
             body: JSON.stringify({
-              message: `Upload photo for ${name}`,
+              message: `Upload photo for ${slug(name)}`,
               content: b64,
               branch: BRANCH
             })
           });
           uploadedPaths.push(path);
+          existingPhotos = [...uploadedPaths];
         }
+      } catch (err) {
+        existingPhotos = [...uploadedPaths];
+        renderPreview(existingPhotos);
+        setStatus(`Photo upload failed (${uploadedPaths.length} saved): ${err.message}`);
+        return;
+      }
 
+      try {
         const phoneObj = {
           name,
           price: getVal("price"),
-          brand: getVal("brand"),
+          brand,
           grade: getVal("grade"),
           pta: getVal("pta"),
           image: uploadedPaths[0] || "",
@@ -346,13 +390,13 @@
         }
 
         setStatus("Publishing mobiles.json...");
-        await saveCatalog(`Update ${name} via admin form`);
-        await loadCatalog();
+        await saveCatalog(`Update ${slug(name)} via admin form`);
+        await refreshCatalogState(true);
         if (fileInput) fileInput.value = "";
         fillForm(catalogData.mobiles[currentIndex]);
         setStatus("Published! Your catalog will refresh in ~1-2 minutes.");
       } catch (err) {
-        setStatus("Error: " + err.message);
+        setStatus(`Catalog save failed (photos are already uploaded): ${err.message}`);
       }
     });
   </script>
