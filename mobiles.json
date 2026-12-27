@@ -6,8 +6,10 @@
       "brand": "Apple",
       "grade": "A+ Grade",
       "pta": "Official PTA Approved",
-      "image": "",
-      "images": [],
+      "image": "images/iphone-15-1798355069375-1.webp",
+      "images": [
+        "images/iphone-15-1798355069375-1.webp"
+      ],
       "display": "Water pack",
       "ram": "8 GB",
       "storage": "500 GB",
