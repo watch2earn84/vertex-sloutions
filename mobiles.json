@@ -1,6 +1,25 @@
 {
   "mobiles": [
     {
+      "name": "Motorola S70 Fusion",
+      "price": "90000",
+      "brand": "Motorola",
+      "grade": "Brand New",
+      "pta": "Official PTA Approved",
+      "image": "images/motorola-s70-fusion-1798356692550-1.webp",
+      "images": [
+        "images/motorola-s70-fusion-1798356692550-1.webp"
+      ],
+      "display": "6.2",
+      "ram": "12 gb",
+      "storage": "500 gb",
+      "camera": "50 MP",
+      "battery": "6000",
+      "warranty": "7 days check warranty",
+      "notes": "Adapter Included",
+      "whatsapp": "923214354217"
+    },
+    {
       "name": "iphone 15",
       "price": "400000",
       "brand": "Apple",
