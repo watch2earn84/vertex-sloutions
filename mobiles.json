@@ -7,6 +7,11 @@
       "grade": "A Grade",
       "pta": "Official PTA Approved",
       "image": "images/pixel-8.png",
+      "images": [
+        "images/pixel-8-front.jpg",
+        "images/pixel-8-back.jpg",
+        "images/pixel-8-side.jpg"
+      ],
       "display": "6.2\" OLED 120Hz",
       "ram": "8 GB",
       "storage": "128 GB",
