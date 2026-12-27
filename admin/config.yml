@@ -2,6 +2,7 @@ backend:
   name: github
   repo: watch2earn84/vertex-sloutions
   branch: main
+  base_url: https://api.netlify.com
 
 media_folder: "images"
 public_folder: "images"
@@ -20,16 +21,21 @@ collections:
             summary: "{{fields.name}} — {{fields.price}}"
             fields:
               - { label: "Phone Name", name: "name", widget: "string" }
-              - { label: "Price", name: "price", widget: "string", hint: "e.g., PKR 245,000" }
+              - { label: "Price", name: "price", widget: "string", hint: "e.g., PKR 75,000" }
+              - { label: "Brand", name: "brand", widget: "string", required: false }
+              - { label: "Grade", name: "grade", widget: "select", options: ["A+ Grade", "A Grade", "B Grade", "Brand New"], required: false }
+              - { label: "PTA Status", name: "pta", widget: "select", options: ["Official PTA Approved", "Non-PTA", "CPID Approved"], required: false }
               - { label: "Photo", name: "image", widget: "image" }
-              - { label: "Display", name: "display", widget: "string" }
-              - { label: "RAM", name: "ram", widget: "string" }
-              - { label: "Storage", name: "storage", widget: "string" }
-              - { label: "Camera", name: "camera", widget: "string" }
-              - { label: "Battery", name: "battery", widget: "string" }
-              - { label: "+923214354217", name: "whatsapp", widget: "string", hint: "Country code, no + (e.g., 923001234567)" }
-              backend:
-  name: github
-  repo: watch2earn84/vertex-sloutions
-  branch: main
-  base_url: https://api.netlify.com
+              - label: "Extra Photos"
+                name: "images"
+                widget: "list"
+                required: false
+                field: { label: "Photo", name: "photo", widget: "image" }
+              - { label: "Display", name: "display", widget: "string", required: false }
+              - { label: "RAM", name: "ram", widget: "string", required: false }
+              - { label: "Storage", name: "storage", widget: "string", required: false }
+              - { label: "Camera", name: "camera", widget: "string", required: false }
+              - { label: "Battery", name: "battery", widget: "string", required: false }
+              - { label: "Warranty", name: "warranty", widget: "string", required: false }
+              - { label: "Notes", name: "notes", widget: "text", required: false }
+              - { label: "WhatsApp Number", name: "whatsapp", widget: "string", default: "923214354217", hint: "Country code, no + (e.g., 923214354217)" }
